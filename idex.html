@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Днём матери, любимая мама!</title>
+    
+    <!-- Подключение красивых кириллических шрифтов Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Базовые сбросы и переменные палитры */
+        :root {
+            --cream: #FFF9F5;
+            --blush: #FCE7EA;
+            --rose-soft: #F6C6D0;
+            --rose-deep: #D86C82;
+            --rose-dark: #B54960;
+            --peach-soft: #FDE8DF;
+            --gold-accent: #C59B5F;
+            --gold-light: #E8D0A9;
+            --text-dark: #4A3538;
+            --text-muted: #7D6367;
+            --glass-bg: rgba(255, 250, 248, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.85);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #FFF9F5 0%, #FCE7EA 50%, #FDE8DF 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, .font-serif {
+            font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+        }
+
+        /* ================= ФОНОВОЕ ВИДЕО И CANVAS ================= */
+        #bg-media-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        #customBgVideo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #customBgVideo.active {
+            opacity: 0.48;
+        }
+
+        #ambientCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #fxCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* ================= ЭКРАН-ПРИВЕТСТВИЕ (КОНВЕРТ / ЗАСТАВКА) ================= */
+        #welcomeScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at center, rgba(255, 249, 245, 0.94) 0%, rgba(252, 231, 234, 0.97) 100%);
+            backdrop-filter: blur(12px);
+            transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.9s;
+        }
+
+        #welcomeScreen.hidden-screen {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-card {
+            max-width: 520px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            border: 1.5px solid rgba(197, 155, 95, 0.35);
+            border-radius: 2rem;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            box-shadow: 0 25px 60px -15px rgba(216, 108, 130, 0.25);
+            position: relative;
+            overflow: hidden;
+            animation: cardFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .wax-seal {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 1.25rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #E28094 0%, #C8526B 100%);
+            box-shadow: 0 8px 20px rgba(200, 82, 107, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFF9F5;
+            border: 2px dashed rgba(255, 249, 245, 0.5);
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            background: linear-gradient(135deg, #DF768B 0%, #C7526A 100%);
+            color: #FFFFFF;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 1rem;
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 12px 28px -6px rgba(216, 108, 130, 0.45);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 16px 34px -6px rgba(216, 108, 130, 0.58);
+            filter: brightness(1.04);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px) scale(0.99);
+        }
+
+        /* ================= ПЛАВАЮЩАЯ ПАНЕЛЬ МЕДИА (МУЗЫКА И ВИДЕО) ================= */
+        .media-dock {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            left: 1.25rem;
+            max-width: 680px;
+            margin: 0 auto;
+            z-index: 80;
+            background: rgba(255, 252, 250, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 35px -8px rgba(74, 53, 56, 0.16);
+            border-radius: 1.5rem;
+            padding: 0.65rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .dock-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dock-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(252, 231, 234, 0.75);
+            color: var(--text-dark);
+            border: 1px solid rgba(216, 108, 130, 0.25);
+            border-radius: 9999px;
+            padding: 0.45rem 0.85rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .dock-btn:hover {
+            background: var(--rose-soft);
+            color: var(--rose-dark);
+        }
+
+        .dock-btn.active {
+            background: var(--rose-deep);
+            color: #fff;
+            border-color: var(--rose-deep);
+        }
+
+        .volume-slider {
+            width: 72px;
+            accent-color: var(--rose-deep);
+            cursor: pointer;
+        }
+
+        /* Эквалайзер индикатор */
+        .eq-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 14px;
+            width: 14px;
+        }
+        .eq-bars span {
+            width: 3px;
+            height: 4px;
+            background: currentColor;
+            border-radius: 2px;
+            transition: height 0.2s;
+        }
+        .playing .eq-bars span:nth-child(1) { animation: eq 0.7s infinite alternate; }
+        .playing .eq-bars span:nth-child(2) { animation: eq 0.5s 0.2s infinite alternate; }
+        .playing .eq-bars span:nth-child(3) { animation: eq 0.8s 0.1s infinite alternate; }
+        @keyframes eq {
+            0% { height: 4px; }
+            100% { height: 14px; }
+        }
+
+        /* ================= ОСНОВНОЙ КОНТЕНТ ================= */
+        main {
+            position: relative;
+            z-index: 10;
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 3rem 1.25rem 7.5rem;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 2rem;
+            box-shadow: 0 20px 50px -15px rgba(216, 108, 130, 0.14);
+        }
+
+        /* Hero секция */
+        .hero-section {
+            text-align: center;
+            padding: 2.5rem 1rem 3.5rem;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.45rem 1.1rem;
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(197, 155, 95, 0.35);
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--rose-deep);
+            margin-bottom: 1.25rem;
+            box-shadow: 0 4px 15px rgba(197, 155, 95, 0.1);
+        }
+
+        .hero-title {
+            font-size: clamp(2.35rem, 6vw, 4.35rem);
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--text-dark);
+            margin-bottom: 1.1rem;
+        }
+
+        .hero-title .accent-name {
+            display: block;
+            font-style: italic;
+            background: linear-gradient(120deg, #C8526B 0%, #D86C82 45%, #B88746 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding-bottom: 0.1em;
+        }
+
+        .hero-subtitle {
+            max-width: 620px;
+            margin: 0 auto;
+            font-size: clamp(1rem, 2.2vw, 1.18rem);
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Карточка душевного письма */
+        .letter-card {
+            padding: clamp(1.75rem, 4vw, 3.25rem);
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .letter-inner-frame {
+            border: 1px dashed rgba(197, 155, 95, 0.45);
+            border-radius: 1.5rem;
+            padding: clamp(1.5rem, 3.5vw, 2.75rem);
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        .letter-greeting {
+            font-size: clamp(1.5rem, 3vw, 2.1rem);
+            color: var(--rose-dark);
+            margin-bottom: 1.25rem;
+            font-style: italic;
+        }
+
+        .letter-body p {
+            margin-bottom: 1.15rem;
+            font-size: clamp(0.98rem, 2vw, 1.08rem);
+            color: var(--text-dark);
+            line-height: 1.8;
+        }
+
+        .letter-signature {
+            margin-top: 1.75rem;
+            text-align: right;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.45rem;
+            font-style: italic;
+            color: var(--gold-accent);
+            font-weight: 600;
+        }
+
+        /* Секция заголовков */
+        .section-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: clamp(1.85rem, 4vw, 2.6rem);
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        /* Сетка карточек комплиментов и фото */
+        .moments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.35rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .moment-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            border-radius: 1.5rem;
+            padding: 1.25rem;
+            box-shadow: 0 12px 30px -10px rgba(74, 53, 56, 0.1);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .moment-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px -12px rgba(216, 108, 130, 0.25);
+        }
+
+        .moment-visual {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 1.1rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #FCE7EA 0%, #FDE8DF 100%);
+        }
+
+        .moment-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .moment-badge {
+            display: inline-block;
+            align-self: flex-start;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--rose-deep);
+            background: var(--blush);
+            padding: 0.25rem 0.7rem;
+            border-radius: 9999px;
+            margin-bottom: 0.5rem;
+        }
+
+        .moment-card h3 {
+            font-size: 1.35rem;
+            color: var(--text-dark);
+            margin-bottom: 0.4rem;
+        }
+
+        .moment-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        .photo-upload-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+            margin-bottom: 3.25rem;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--text-dark);
+            border: 1.5px solid rgba(197, 155, 95, 0.45);
+            padding: 0.75rem 1.4rem;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 18px rgba(197, 155, 95, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: #FFFFFF;
+            border-color: var(--rose-deep);
+            color: var(--rose-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Интерактивный финал: Букет и объятия */
+        .hug-section {
+            text-align: center;
+            padding: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 1.5rem;
+        }
+
+        .wish-box {
+            max-width: 560px;
+            margin: 1.5rem auto 0;
+            min-height: 4.5rem;
+            padding: 1.1rem 1.5rem;
+            border-radius: 1.25rem;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(216, 108, 130, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.35rem;
+            font-style: italic;
+            color: var(--rose-dark);
+            transition: all 0.4s ease;
+        }
+
+        .hug-counter {
+            margin-top: 0.85rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Скрытые input[type="file"] */
+        .sr-only-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        @media (max-width: 640px) {
+            .media-dock {
+                justify-content: center;
+                padding: 0.6rem 0.75rem;
+                bottom: 0.75rem;
+                left: 0.75rem;
+                right: 0.75rem;
+            }
+            .volume-slider {
+                width: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= СЛОЙ ФОНОВОГО ВИДЕО И ЖИВОЙ АНИМАЦИИ ================= -->
+    <div id="bg-media-layer">
+        <!-- Сюда подгрузится пользовательское видео, если нажать "Загрузить своё видео" -->
+        <video id="customBgVideo" loop muted playsinline></video>
+        <!-- Canvas с переливающимся градиентом, боке, огоньками и лепестками -->
+        <canvas id="ambientCanvas"></canvas>
+    </div>
+
+    <!-- Canvas для праздничного салюта из цветов и сердец -->
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- Скрытые элементы загрузки файлов -->
+    <input type="file" id="videoUploadInput" accept="video/*" class="sr-only-input">
+    <input type="file" id="audioUploadInput" accept="audio/*" class="sr-only-input">
+    <input type="file" id="photoUploadInput" accept="image/*" multiple class="sr-only-input">
+    <audio id="customAudioPlayer" loop></audio>
+
+    <!-- ================= 1. ЭКРАН-ПРИВЕТСТВИЕ (КОНВЕРТ) ================= -->
+    <div id="welcomeScreen">
+        <div class="envelope-card">
+            <div class="wax-seal" aria-hidden="true">
+                <!-- Иконка сердца в сургучной печати -->
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <p style="font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-accent); font-weight: 600; margin-bottom: 0.5rem;">
+                Особое послание с любовью
+            </p>
+            <h2 class="font-serif" style="font-size: clamp(1.75rem, 4vw, 2.35rem); color: var(--text-dark); margin-bottom: 0.75rem; line-height: 1.2;">
+                Для самой дорогой и любимой мамы
+            </h2>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.75rem;">
+                Внутри ждёт нежная мелодия, тёплые слова и немного волшебства в этот прекрасный день.
+            </p>
+            <button id="openCardBtn" class="btn-primary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+                <span>Открыть открытку для мамы</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= ПАНЕЛЬ УПРАВЛЕНИЯ МУЗЫКОЙ И ВИДЕО ================= -->
+    <aside class="media-dock" aria-label="Управление музыкой и фоновым видео">
+        <div class="dock-group">
+            <button id="toggleMusicBtn" class="dock-btn" title="Включить или поставить на паузу музыку">
+                <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span id="musicStatusText">Музыка: Пауза</span>
+            </button>
+            <input type="range" id="volumeControl" class="volume-slider" min="0" max="1" step="0.05" value="0.65" title="Громкость музыки" aria-label="Громкость музыки">
+        </div>
+
+        <div class="dock-group">
+            <button id="triggerAudioUpload" class="dock-btn" title="Загрузить свою песню в формате MP3 или WAV">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18V5l12-2v13"></path>
+                    <circle cx="6" cy="18" r="3"></circle>
+                    <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+                <span>Своя песня</span>
+            </button>
+
+            <button id="triggerVideoUpload" class="dock-btn" title="Загрузить своё фоновое видео">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                    <polygon points="10 9 15 12 10 15 10 9" fill="currentColor"></polygon>
+                </svg>
+                <span id="videoBtnText">Загрузить своё видео</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ================= ОСНОВНАЯ СТРАНИЦА ПОЗДРАВЛЕНИЯ ================= -->
+    <main>
+        <!-- 2. HERO-СЕКЦИЯ -->
+        <section class="hero-section">
+            <div class="badge-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14.8 8.6L22 9.2L16.5 13.9L18.2 21L12 17.3L5.8 21L7.5 13.9L2 9.2L9.2 8.6L12 2Z"/>
+                </svg>
+                <span>С Днём матери</span>
+            </div>
+
+            <h1 class="hero-title">
+                С Днём матери,
+                <span class="accent-name">любимая мама!</span>
+            </h1>
+
+            <p class="hero-subtitle">
+                Спасибо за твоё бесконечное тепло, нежность, мудрость и свет, которым ты согреваешь нашу семью каждый день.
+            </p>
+        </section>
+
+        <!-- 3. КАРТОЧКА С ДУШЕВНЫМ ПОЗДРАВЛЕНИЕМ (GLASSMORPHISM) -->
+        <section class="glass-panel letter-card" aria-label="Поздравительное письмо">
+            <div class="letter-inner-frame">
+                <h2 class="font-serif letter-greeting">Дорогая, родная мамочка!</h2>
+                <div class="letter-body">
+                    <p>
+                        В этот особенный и светлый день хочется сказать тебе самые главные слова: спасибо за жизнь, за твою безграничную любовь, терпение и заботу, которые всегда были и остаются нашей главной опорой.
+                    </p>
+                    <p>
+                        Твоя улыбка способна разогнать любые тучи, а твои добрые руки и мудрые советы всегда подсказывают верный путь. Рядом с тобой в доме всегда царят уют, спокойствие и настоящее счастье.
+                    </p>
+                    <p>
+                        Пусть каждый твой день будет наполнен радостью, крепким здоровьем, приятными сюрпризами и поводом для гордости. Береги себя, сияй и знай, что мы тебя очень сильно любим!
+                    </p>
+                </div>
+                <div class="letter-signature">
+                    С бесконечной любовью и благодарностью, твои родные ❤️
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ИНТЕРАКТИВНАЯ ГАЛЕРЕЯ «НАШИ ТЁПЛЫЕ МОМЕНТЫ» И КОМПЛИМЕНТЫ -->
+        <section aria-label="Наши тёплые моменты и комплименты">
+            <div class="section-header">
+                <h2 class="font-serif section-title">Наши тёплые моменты</h2>
+                <p class="section-desc">
+                    Нажми на любую карточку, чтобы подарить маме порцию нежности, или добавь свои любимые семейные фотографии прямо сюда.
+                </p>
+            </div>
+
+            <div class="moments-grid" id="momentsGrid">
+                <!-- Карточка 1 -->
+                <article class="moment-card" data-compliment="Мамочка, твоя доброта делает этот мир светлее!">
+                    <div class="moment-visual" id="slot-0">
+                        <!-- Стилизованная SVG-иллюстрация букета пионов -->
+                        <svg width="110" height="110" viewBox="0 0 120 120" fill="none">
+                            <circle cx="60" cy="60" r="46" fill="#FFF9F5" opacity="0.85"/>
+                            <path d="M60 95C60 75 62 58 68 42" stroke="#7A9A65" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M60 78C48 76 40 68 38 58C48 58 56 66 60 78Z" fill="#9BB885"/>
+                            <circle cx="68" cy="42" r="18" fill="#F29CB0"/>
+                            <circle cx="64" cy="39" r="13" fill="#F8BAC8"/>
+                            <circle cx="71" cy="44" r="9" fill="#FCE0E6"/>
+                            <circle cx="67" cy="41" r="4" fill="#E5B96B"/>
+                        </svg>
+                    </div>
+                    <span class="moment-badge">Качество №1</span>
+                    <h3 class="font-serif">Самая добрая</h3>
+                    <p>Твоё большое и чуткое сердце всегда открыто для поддержки, тепла и искреннего участия.</p>
+                </article>
+
+                <!-- Карточка 2 -->
+                <article class="moment-card" data-compliment="Твоя мудрость — наш главный жизненный компас!">
+                    <div class="moment-visual" id="slot-1">
+                        <!-- Стилизованная SVG-иллюстрация золотого фонарика / звёзд -->
+                        <svg width="110" height="110" viewBox="0 0 120 120" fill="none">
+                            <circle cx="60" cy="60" r="46" fill="#FFF9F5" opacity="0.85"/>
+                            <path d="M60 24L67 45L89 45L71 58L78 79L60 66L42 79L49 58L31 45L53 45L60 24Z" fill="#E9C478" stroke="#C59B5F" stroke-width="2"/>
+                            <circle cx="35" cy="32" r="3" fill="#D86C82"/>
+                            <circle cx="86" cy="76" r="4" fill="#F29CB0"/>
+                        </svg>
+                    </div>
+                    <span class="moment-badge">Качество №2</span>
+                    <h3 class="font-serif">Самая мудрая</h3>
+                    <p>Ты всегда находишь нужные слова, помогаешь принять верное решение и вселяешь уверенность.</p>
+                </article>
+
+                <!-- Карточка 3 -->
+                <article class="moment-card" data-compliment="Ты — наше яркое солнышко, согревающее всю семью!">
+                    <div class="moment-visual" id="slot-2">
+                        <!-- Стилизованная SVG-иллюстрация тёплого солнца -->
+                        <svg width="110" height="110" viewBox="0 0 120 120" fill="none">
+                            <circle cx="60" cy="60" r="46" fill="#FFF9F5" opacity="0.85"/>
+                            <circle cx="60" cy="60" r="22" fill="#F5C36D"/>
+                            <circle cx="60" cy="60" r="16" fill="#FCE09B"/>
+                            <g stroke="#E2A44B" stroke-width="3" stroke-linecap="round">
+                                <line x1="60" y1="24" x2="60" y2="32"/>
+                                <line x1="60" y1="88" x2="60" y2="96"/>
+                                <line x1="24" y1="60" x2="32" y2="60"/>
+                                <line x1="88" y1="60" x2="96" y2="60"/>
+                                <line x1="35" y1="35" x2="41" y2="41"/>
+                                <line x1="79" y1="79" x2="85" y2="85"/>
+                                <line x1="85" y1="35" x2="79" y2="41"/>
+                                <line x1="41" y1="79" x2="35" y2="85"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <span class="moment-badge">Качество №3</span>
+                    <h3 class="font-serif">Наше солнышко</h3>
+                    <p>Стоит тебе улыбнуться — и вокруг сразу становится светлее, радостнее и уютнее.</p>
+                </article>
+
+                <!-- Карточка 4 -->
+                <article class="moment-card" data-compliment="Спасибо за твою нежную и бесконечную заботу, мамочка!">
+                    <div class="moment-visual" id="slot-3">
+                        <!-- Стилизованная SVG-иллюстрация чашки тёплого чая с сердечком -->
+                        <svg width="110" height="110" viewBox="0 0 120 120" fill="none">
+                            <circle cx="60" cy="60" r="46" fill="#FFF9F5" opacity="0.85"/>
+                            <path d="M36 54H80V68C80 80.15 70.15 90 58 90C45.85 90 36 80.15 36 68V54Z" fill="#F29CB0"/>
+                            <path d="M80 58H86C90.4 58 94 61.6 94 66C94 70.4 90.4 74 86 74H80" stroke="#D86C82" stroke-width="3.5"/>
+                            <path d="M58 44C58 44 50 38 50 33C50 30.2 52.2 28 55 28C56.7 28 58 29 58 29C58 29 59.3 28 61 28C63.8 28 66 30.2 66 33C66 38 58 44 58 44Z" fill="#D86C82"/>
+                        </svg>
+                    </div>
+                    <span class="moment-badge">Качество №4</span>
+                    <h3 class="font-serif">Самая заботливая</h3>
+                    <p>Твоё внимание к каждой мелочи и умение создать домашний уют бесценны для всех нас.</p>
+                </article>
+            </div>
+
+            <div class="photo-upload-bar">
+                <button id="triggerPhotoUpload" class="btn-secondary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>Добавить свои семейные фото (до 4 шт.)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 5. ИНТЕРАКТИВНЫЙ ФИНАЛ: БУКЕТ И ОБЪЯТИЯ -->
+        <section class="glass-panel hug-section" aria-label="Отправить букет и объятия">
+            <h2 class="font-serif section-title">Подарить маме букет и объятия</h2>
+            <p class="section-desc" style="margin-bottom: 1.5rem;">
+                Нажми на кнопку ниже, чтобы устроить праздничный салют из цветов и сердец для любимой мамы!
+            </p>
+
+            <button id="sendBouquetBtn" class="btn-primary" style="font-size: 1.05rem; padding: 1.1rem 2.25rem;">
+                <span>💐 Отправить виртуальный букет и объятия</span>
+            </button>
+
+            <div class="wish-box" id="wishDisplay" aria-live="polite">
+                «Любимая мамочка, пусть каждый твой день расцветает счастьем!»
+            </div>
+            <p class="hug-counter" id="hugCounterText">Отправлено объятий и цветов: 0</p>
+        </section>
+    </main>
+
+    <script>
+        /* =========================================================================
+           1. ВСТРОЕННЫЙ СИНТЕЗАТОР НЕЖНОЙ МЕЛОДИИ (WEB AUDIO API — МУЗЫКАЛЬНАЯ ШКАТУЛКА)
+           ========================================================================= */
+        class MusicBoxEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.isPlaying = false;
+                this.timerId = null;
+                this.stepIndex = 0;
+                this.volume = 0.65;
+                this.useCustomAudio = false;
+                this.customAudioEl = document.getElementById('customAudioPlayer');
+
+                // Нежный вальс-колыбельная в фа мажоре (частоты в Гц и длительности в долях)
+                // Формат: [частота_мелодии, частота_аккомпанемента, длительность_в_мс]
+                this.melody = [
+                    // Фраза 1
+                    [523.25, 174.61, 520], // C5 + F3
+                    [659.25, 261.63, 520], // E5 + C4
+                    [698.46, 349.23, 520], // F5 + F4
+                    [880.00, 220.00, 780], // A5 + A3
+                    [783.99, 261.63, 260], // G5 + C4
+                    [698.46, 174.61, 520], // F5 + F3
+                    [659.25, 261.63, 520], // E5 + C4
+                    [587.33, 293.66, 520], // D5 + D4
+                    // Фраза 2
+                    [659.25, 196.00, 520], // E5 + G3
+                    [783.99, 293.66, 520], // G5 + D4
+                    [880.00, 349.23, 520], // A5 + F4
+                    [1046.50, 261.63, 780], // C6 + C4
+                    [987.77, 246.94, 260], // B5 + B3
+                    [880.00, 220.00, 520], // A5 + A3
+                    [783.99, 196.00, 520], // G5 + G3
+                    [659.25, 261.63, 520], // E5 + C4
+                    // Фраза 3 (нежная кульминация)
+                    [698.46, 174.61, 520], // F5 + F3
+                    [880.00, 261.63, 520], // A5 + C4
+                    [1174.66, 293.66, 780], // D6 + D4
+                    [1046.50, 261.63, 260], // C6 + C4
+                    [880.00, 220.00, 520], // A5 + A3
+                    [783.99, 196.00, 520], // G5 + G3
+                    [698.46, 233.08, 520], // F5 + Bb3
+                    // Завершение круга
+                    [659.25, 261.63, 520], // E5 + C4
+                    [587.33, 196.00, 520], // D5 + G3
+                    [523.25, 261.63, 520], // C5 + C4
+                    [698.46, 174.61, 1040], // F5 + F3
+                    [0, 0, 450]            // Небольшая пауза дыхания
+                ];
+            }
+
+            initContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.setValueAtTime(this.volume * 0.45, this.ctx.currentTime);
+                    this.masterGain.connect(this.ctx.destination);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playNote(freq, durationSec, isBass = false) {
+                if (!freq || !this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                // Основной тон (мягкий синус + лёгкий обертон колокольчика)
+                const osc = this.ctx.createOscillator();
+                const overtone = this.ctx.createOscillator();
+                const noteGain = this.ctx.createGain();
+                const overtoneGain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                overtone.type = 'triangle';
+                overtone.frequency.setValueAtTime(freq * 2, now);
+
+                const peak = isBass ? 0.22 : 0.32;
+                noteGain.gain.setValueAtTime(0.0001, now);
+                noteGain.gain.exponentialRampToValueAtTime(peak, now + 0.03);
+                noteGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec * 1.6);
+
+                overtoneGain.gain.setValueAtTime(0.0001, now);
+                overtoneGain.gain.exponentialRampToValueAtTime(isBass ? 0.02 : 0.06, now + 0.02);
+                overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec * 0.8);
+
+                osc.connect(noteGain);
+                overtone.connect(overtoneGain);
+                noteGain.connect(this.masterGain);
+                overtoneGain.connect(this.masterGain);
+
+                osc.start(now);
+                overtone.start(now);
+                osc.stop(now + durationSec * 1.7);
+                overtone.stop(now + durationSec * 1.7);
+            }
+
+            scheduleNext() {
+                if (!this.isPlaying || this.useCustomAudio) return;
+
+                const [melodyFreq, bassFreq, durationMs] = this.melody[this.stepIndex];
+                const durSec = durationMs / 1000;
+
+                if (melodyFreq > 0) this.playNote(melodyFreq, durSec, false);
+                if (bassFreq > 0) this.playNote(bassFreq, durSec * 1.2, true);
+
+                this.stepIndex = (this.stepIndex + 1) % this.melody.length;
+                this.timerId = setTimeout(() => this.scheduleNext(), durationMs);
+            }
+
+            play() {
+                if (this.isPlaying) return;
+                this.isPlaying = true;
+                this.updateUI();
+
+                if (this.useCustomAudio) {
+                    this.customAudioEl.volume = this.volume;
+                    this.customAudioEl.play().catch(() => {});
+                } else {
+                    this.initContext();
+                    this.scheduleNext();
+                }
+            }
+
+            pause() {
+                this.isPlaying = false;
+                clearTimeout(this.timerId);
+                if (this.useCustomAudio) {
+                    this.customAudioEl.pause();
+                }
+                this.updateUI();
+            }
+
+            toggle() {
+                if (this.isPlaying) {
+                    this.pause();
+                } else {
+                    this.play();
+                }
+            }
+
+            setVolume(val) {
+                this.volume = parseFloat(val);
+                if (this.masterGain && this.ctx) {
+                    this.masterGain.gain.setTargetAtTime(this.volume * 0.45, this.ctx.currentTime, 0.05);
+                }
+                if (this.customAudioEl) {
+                    this.customAudioEl.volume = this.volume;
+                }
+            }
+
+            loadCustomSong(file) {
+                const url = URL.createObjectURL(file);
+                clearTimeout(this.timerId);
+                this.useCustomAudio = true;
+                this.customAudioEl.src = url;
+                this.customAudioEl.volume = this.volume;
+                this.isPlaying = true;
+                this.customAudioEl.play().catch(() => {});
+                this.updateUI();
+            }
+
+            updateUI() {
+                const btn = document.getElementById('toggleMusicBtn');
+                const label = document.getElementById('musicStatusText');
+                if (this.isPlaying) {
+                    btn.classList.add('active', 'playing');
+                    label.textContent = this.useCustomAudio ? 'Своя песня: Играет' : 'Мелодия: Играет';
+                } else {
+                    btn.classList.remove('active', 'playing');
+                    label.textContent = 'Музыка: Пауза';
+                }
+            }
+        }
+
+        const musicPlayer = new MusicBoxEngine();
+
+        /* =========================================================================
+           2. ФОНОВАЯ ВИДЕО-АНИМАЦИЯ НА CANVAS (БОКЕ, ОГОНЬКИ И ЛЕПЕСТКИ)
+           ========================================================================= */
+        const ambientCanvas = document.getElementById('ambientCanvas');
+        const ambCtx = ambientCanvas.getContext('2d');
+        let ambWidth = 0;
+        let ambHeight = 0;
+
+        function resizeCanvases() {
+            ambWidth = ambientCanvas.width = window.innerWidth;
+            ambHeight = ambientCanvas.height = window.innerHeight;
+            fxCanvas.width = window.innerWidth;
+            fxCanvas.height = window.innerHeight;
+        }
+
+        // Частицы боке (мягкие световые круги)
+        const bokehCircles = Array.from({ length: 18 }, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 45 + Math.random() * 95,
+            vx: (Math.random() - 0.5) * 0.28,
+            vy: (Math.random() - 0.5) * 0.25,
+            hue: Math.random() > 0.5 ? 'rgba(255, 226, 232, 0.35)' : 'rgba(253, 232, 215, 0.35)',
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        // Золотистые мерцающие огоньки
+        const sparkles = Array.from({ length: 34 }, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 1.5 + Math.random() * 2.5,
+            vy: -0.15 - Math.random() * 0.35,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.02 + Math.random() * 0.03
+        }));
+
+        // Падающие лепестки цветов
+        const petalColors = ['#F7B8C6', '#FAD2DC', '#FDE2D4', '#F3A1B4', '#FFF0F3'];
+        const petals = Array.from({ length: 28 }, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            size: 7 + Math.random() * 9,
+            vy: 0.55 + Math.random() * 0.9,
+            vx: (Math.random() - 0.5) * 0.6,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.03,
+            swayPhase: Math.random() * Math.PI * 2,
+            color: petalColors[Math.floor(Math.random() * petalColors.length)]
+        }));
+
+        function drawPetal(ctx, p) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.angle);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = 0.82;
+            ctx.beginPath();
+            ctx.moveTo(0, -p.size);
+            ctx.bezierCurveTo(p.size * 0.9, -p.size * 0.4, p.size * 0.8, p.size * 0.7, 0, p.size);
+            ctx.bezierCurveTo(-p.size * 0.8, p.size * 0.7, -p.size * 0.9, -p.size * 0.4, 0, -p.size);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        let gradientTime = 0;
+        function renderAmbientLoop() {
+            gradientTime += 0.004;
+            ambCtx.clearRect(0, 0, ambWidth, ambHeight);
+
+            // Мягкое переливающееся свечение
+            const shiftX = Math.sin(gradientTime) * (ambWidth * 0.15);
+            const grad = ambCtx.createRadialGradient(
+                ambWidth * 0.5 + shiftX, ambHeight * 0.35, 40,
+                ambWidth * 0.5, ambHeight * 0.5, Math.max(ambWidth, ambHeight) * 0.85
+            );
+            grad.addColorStop(0, 'rgba(255, 252, 249, 0.35)');
+            grad.addColorStop(0.5, 'rgba(252, 231, 234, 0.18)');
+            grad.addColorStop(1, 'rgba(246, 198, 208, 0.12)');
+            ambCtx.fillStyle = grad;
+            ambCtx.fillRect(0, 0, ambWidth, ambHeight);
+
+            // Отрисовка боке
+            for (const b of bokehCircles) {
+                b.x += b.vx;
+                b.y += b.vy;
+                b.phase += 0.01;
+                if (b.x < -b.r) b.x = ambWidth + b.r;
+                if (b.x > ambWidth + b.r) b.x = -b.r;
+                if (b.y < -b.r) b.y = ambHeight + b.r;
+                if (b.y > ambHeight + b.r) b.y = -b.r;
+
+                const pulseR = b.r + Math.sin(b.phase) * 8;
+                ambCtx.beginPath();
+                ambCtx.arc(b.x, b.y, pulseR, 0, Math.PI * 2);
+                ambCtx.fillStyle = b.hue;
+                ambCtx.fill();
+            }
+
+            // Отрисовка мерцающих золотых огоньков
+            for (const s of sparkles) {
+                s.y += s.vy;
+                s.phase += s.speed;
+                if (s.y < -10) {
+                    s.y = ambHeight + 10;
+                    s.x = Math.random() * ambWidth;
+                }
+                const alpha = 0.25 + (Math.sin(s.phase) + 1) * 0.35;
+                ambCtx.beginPath();
+                ambCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ambCtx.fillStyle = `rgba(197, 155, 95, ${alpha.toFixed(2)})`;
+                ambCtx.fill();
+            }
+
+            // Отрисовка летящих лепестков
+            for (const p of petals) {
+                p.swayPhase += 0.02;
+                p.x += p.vx + Math.sin(p.swayPhase) * 0.55;
+                p.y += p.vy;
+                p.angle += p.spin;
+
+                if (p.y > ambHeight + 20) {
+                    p.y = -20;
+                    p.x = Math.random() * ambWidth;
+                }
+                if (p.x < -20) p.x = ambWidth + 20;
+                if (p.x > ambWidth + 20) p.x = -20;
+
+                drawPetal(ambCtx, p);
+            }
+
+            requestAnimationFrame(renderAmbientLoop);
+        }
+
+        /* =========================================================================
+           3. САЛЮТ ИЗ СЕРДЕЦ И ЦВЕТОВ (FX CANVAS)
+           ========================================================================= */
+        const fxCanvas = document.getElementById('fxCanvas');
+        const fxCtx = fxCanvas.getContext('2d');
+        let burstParticles = [];
+
+        function launchCelebration(originX, originY, count = 42) {
+            const symbols = ['❤️', '🌸', '🌷', '💖', '🌺', '✨', '💐'];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const speed = 3 + Math.random() * 6.5;
+                burstParticles.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.5,
+                    gravity: 0.14,
+                    alpha: 1,
+                    decay: 0.012 + Math.random() * 0.01,
+                    size: 18 + Math.random() * 14,
+                    rotation: (Math.random() - 0.5) * 0.5,
+                    vRot: (Math.random() - 0.5) * 0.06,
+                    char: symbols[Math.floor(Math.random() * symbols.length)]
+                });
+            }
+        }
+
+        function renderFxLoop() {
+            fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+            for (let i = burstParticles.length - 1; i >= 0; i--) {
+                const pt = burstParticles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.vy += pt.gravity;
+                pt.vx *= 0.985;
+                pt.rotation += pt.vRot;
+                pt.alpha -= pt.decay;
+
+                if (pt.alpha <= 0) {
+                    burstParticles.splice(i, 1);
+                    continue;
+                }
+
+                fxCtx.save();
+                fxCtx.globalAlpha = Math.max(0, pt.alpha);
+                fxCtx.translate(pt.x, pt.y);
+                fxCtx.rotate(pt.rotation);
+                fxCtx.font = `${pt.size}px serif`;
+                fxCtx.textAlign = 'center';
+                fxCtx.textBaseline = 'middle';
+                fxCtx.fillText(pt.char, 0, 0);
+                fxCtx.restore();
+            }
+
+            requestAnimationFrame(renderFxLoop);
+        }
+
+        /* =========================================================================
+           4. ИНТЕРАКТИВНЫЕ СОБЫТИЯ И ЗАГРУЗКА МЕДИА (ВИДЕО, АУДИО, ФОТО)
+           ========================================================================= */
+        window.addEventListener('resize', resizeCanvases);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeCanvases();
+            renderAmbientLoop();
+            renderFxLoop();
+
+            // Открытие конверта-приветствия
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            const openCardBtn = document.getElementById('openCardBtn');
+
+            openCardBtn.addEventListener('click', () => {
+                welcomeScreen.classList.add('hidden-screen');
+                musicPlayer.play();
+                launchCelebration(window.innerWidth / 2, window.innerHeight * 0.45, 50);
+            });
+
+            // Управление музыкой
+            document.getElementById('toggleMusicBtn').addEventListener('click', () => {
+                musicPlayer.toggle();
+            });
+
+            document.getElementById('volumeControl').addEventListener('input', (e) => {
+                musicPlayer.setVolume(e.target.value);
+            });
+
+            // Загрузка своей песни
+            const audioInput = document.getElementById('audioUploadInput');
+            document.getElementById('triggerAudioUpload').addEventListener('click', () => {
+                audioInput.click();
+            });
+            audioInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    musicPlayer.loadCustomSong(e.target.files[0]);
+                }
+            });
+
+            // Загрузка своего фонового видео
+            const videoInput = document.getElementById('videoUploadInput');
+            const customBgVideo = document.getElementById('customBgVideo');
+            const videoBtnText = document.getElementById('videoBtnText');
+
+            document.getElementById('triggerVideoUpload').addEventListener('click', () => {
+                videoInput.click();
+            });
+            videoInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    const videoURL = URL.createObjectURL(e.target.files[0]);
+                    customBgVideo.src = videoURL;
+                    customBgVideo.classList.add('active');
+                    customBgVideo.play().catch(() => {});
+                    videoBtnText.textContent = 'Видео установлено ✓';
+                }
+            });
+
+            // Загрузка семейных фото в карточки моментов (FileReader)
+            const photoInput = document.getElementById('photoUploadInput');
+            document.getElementById('triggerPhotoUpload').addEventListener('click', () => {
+                photoInput.click();
+            });
+
+            photoInput.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files || []).slice(0, 4);
+                files.forEach((file, idx) => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const slot = document.getElementById(`slot-${idx}`);
+                        if (slot) {
+                            slot.innerHTML = `<img src="${ev.target.result}" alt="Тёплый семейный момент ${idx + 1}">`;
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+                if (files.length > 0) {
+                    launchCelebration(window.innerWidth / 2, window.innerHeight * 0.6, 30);
+                }
+            });
+
+            // Клик по карточкам комплиментов
+            const wishDisplay = document.getElementById('wishDisplay');
+            document.querySelectorAll('.moment-card').forEach((card) => {
+                card.addEventListener('click', (e) => {
+                    const msg = card.getAttribute('data-compliment');
+                    if (msg) {
+                        wishDisplay.textContent = `«${msg}»`;
+                    }
+                    launchCelebration(e.clientX, e.clientY, 24);
+                });
+            });
+
+            // Кнопка «Отправить виртуальный букет и объятия»
+            const warmWishes = [
+                '«Любимая мамочка, крепко-крепко обнимаем тебя и дарим море цветов!»',
+                '«Пусть твои глаза всегда сияют от счастья, любви и радости!»',
+                '«Ты — самая лучшая мама на свете! Спасибо за всё, что ты делаешь!»',
+                '«Желаем тебе крепкого здоровья, весеннего настроения и исполнения желаний!»',
+                '«Миллион алых роз и самых тёплых объятий для нашей дорогой мамочки!»',
+                '«Пусть в твоём доме всегда звучит смех и царит гармония!»'
+            ];
+            let hugCount = 0;
+            let wishIdx = 0;
+
+            document.getElementById('sendBouquetBtn').addEventListener('click', (e) => {
+                hugCount++;
+                wishIdx = (wishIdx + 1) % warmWishes.length;
+                wishDisplay.textContent = warmWishes[wishIdx];
+                document.getElementById('hugCounterText').textContent = `Отправлено объятий и цветов: ${hugCount}`;
+
+                const rect = e.currentTarget.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                launchCelebration(centerX, centerY, 55);
+            });
+        });
+    </script>
+</body>
+</html>
